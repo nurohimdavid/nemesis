@@ -1,7 +1,12 @@
 const express = require("express");
 const cors = require("cors");
 const { CORS_ORIGIN } = require("./config");
-const { getBootstrapPayload, getOwnerPackages, getRegionPackages, getProvincePackages } = require("./dashboard-repository");
+const {
+  getBootstrapPayload,
+  getOwnerPackages,
+  getRegionPackages,
+  getProvincePackages
+} = require("./dashboard-repository");
 
 function resolveCorsOrigin() {
   if (CORS_ORIGIN === "*") {
@@ -16,12 +21,31 @@ function resolveCorsOrigin() {
 function createApp(db) {
   const app = express();
 
+  // ✅ CORS (FIX UTAMA)
   app.use(
     cors({
-      origin: resolveCorsOrigin(),
+      origin: "*", // 🔥 paksa allow semua biar gak ribet
     })
   );
+
   app.use(express.json());
+
+  // 🔥 API SEDERHANA BUAT FRONTEND KAMU
+  app.get("/api/packages", (req, res) => {
+    try {
+      const data = db.prepare(`
+        SELECT package_name, owner_name, budget, severity, reason
+FROM packages
+      `).all();
+
+      res.json(data);
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ error: "Internal Server Error" });
+    }
+  });
+
+  // ================= DEFAULT NEMESIS =================
 
   app.get("/api/health", (_req, res) => {
     res.json({ status: "ok" });
@@ -71,6 +95,8 @@ function createApp(db) {
 
     res.json(payload);
   });
+
+  // ================= ERROR HANDLER =================
 
   app.use((err, _req, res, _next) => {
     console.error(err);

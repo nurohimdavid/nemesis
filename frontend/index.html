@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Audit Pengadaan Kab/Kota - LKPP 2026</title>
@@ -20,7 +21,26 @@
 <div class="kpi" id="kpi"></div>
 <div class="ml">
 <div class="mc">
-<div id="map"></div>
+   <div style="padding:20px; max-height: 600px; overflow-y: auto;">
+  <h2>Data Paket Bandung Barat</h2>
+  <h3>🔥 Top 5 Paket Berisiko</h3>
+<ul id="top-risk"></ul>
+  <table border="1" cellpadding="10" cellspacing="0" style="width:100%">
+
+    <thead>
+      <tr>
+        <th>No</th>
+        <th>Nama Paket</th>
+        <th>Instansi</th>
+        <th>Budget</th>
+        <th>Severity</th>
+<th>Analisis AI</th>
+      </tr>
+    </thead>
+    <tbody id="data-body"></tbody>
+  </table>
+</div>
+<!-- <div id="map"></div> -->
 <div class="moc" id="mf"></div>
 <div class="mlb" id="legend-container">
 <button class="legend-btn" onclick="document.getElementById('legend-container').classList.toggle('open')">ℹ️ Legenda</button>
@@ -28,6 +48,16 @@
 </div>
 </div>
 <div class="sb" id="sidebar">
+    <div style="padding:20px">
+  <h3>📊 KPI AI</h3>
+  <p>Total Paket: <span id="total"></span></p>
+  <p>🔴 High: <span id="high"></span></p>
+  <p>🟠 Medium: <span id="med"></span></p>
+  <p>🟢 Low: <span id="low"></span></p>
+<h3>📊 Grafik Risiko</h3>
+<canvas id="riskChart" width="300" height="200"></canvas>
+</div>
+
 <div class="sb-handle" onclick="document.getElementById('sidebar').classList.toggle('expanded')"></div>
 <div class="sbh"><div class="sbt" id="tabs"></div></div>
 <div class="sbc" id="sbc"></div>

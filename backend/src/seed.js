@@ -1670,8 +1670,10 @@ function ensureOwnerMetricsCompatibility(db) {
 }
 
 function seedDatabase(db) {
-  const auditSource = loadAuditRows();
-  const { sourceFormat, sourcePath, sourceFiles } = auditSource;
+  const auditRows = [];
+  const sourceFormat = "manual";
+const sourcePath = "manual_input";
+const sourceFiles = [];
   const {
     mode: geoSourceMode,
     sourcePath: geoSourcePath,
@@ -1744,44 +1746,92 @@ function seedDatabase(db) {
     for (const province of provinces) {
       insertProvince.run(province);
     }
+    const { analyzePackage } = require("./ai-analyzer");
+ const manualData = [
+  { id: "1", name: "Belanja Jasa Penyelenggaraan Acara", owner: "Kabupaten Bandung Barat", budget: 103000000 },
+  { id: "2", name: "Jasa Konsultansi Perencanaan Interior", owner: "Kabupaten Bandung Barat", budget: 145016000 },
+  { id: "3", name: "Jasa Konsultansi Perencanaan Kantor Kecamatan Lembang", owner: "Kabupaten Bandung Barat", budget: 139851500 },
+  { id: "4", name: "Rehabilitasi Gedung SKPD", owner: "Kabupaten Bandung Barat", budget: 160000000 },
 
-    forEachAuditRow(auditSource, (row) => {
-      const record = normalizeAuditRow(row, packageCount);
-      const { regionKeys, provinceKeys } = resolveLocation(record.location_raw);
+  { id: "5", name: "Belanja Jasa Tenaga Kebersihan", owner: "Provinsi Jawa Barat", budget: 117273509 },
+  { id: "6", name: "Belanja Jasa Tenaga Front Office", owner: "Provinsi Jawa Barat", budget: 117273509 },
 
-      packageCount += 1;
-      record.mapped_region_count = regionKeys.length;
+  { id: "7", name: "Pengadaan Perjalanan Meeting SEAMEO", owner: "Kementerian Pendidikan", budget: 151000000 },
+  { id: "8", name: "Pengelolaan PNBP Sekretariat Badan", owner: "Kementerian Pertanian", budget: 106580000 },
+  { id: "9", name: "Audit Laporan Keuangan Polban", owner: "Kementerian Pendidikan Tinggi", budget: 115000000 },
+  { id: "10", name: "Meeting Penyusunan Program MBG", owner: "Kementerian Pendidikan", budget: 112672000 },
+  { id: "11", name: "Biaya Penginapan Monitoring Digitalisasi", owner: "Kementerian Pendidikan", budget: 119070000 },
 
-      if (!regionKeys.length) {
-        unmappedPackageCount += 1;
-      } else if (regionKeys.length > 1) {
-        multiLocationPackageCount += 1;
-      }
+  { id: "12", name: "Pengawasan Jalan Wilayah 65", owner: "Kabupaten Bandung", budget: 100000000 },
 
-      insertPackage.run(record);
+  { id: "13", name: "Belanja Bahan Cetak", owner: "Kabupaten Bandung Barat", budget: 101650000 },
+  { id: "14", name: "Belanja Bahan Bakar dan Pelumas", owner: "Kabupaten Bandung Barat", budget: 180648000 },
+  { id: "15", name: "Pengadaan Mebel", owner: "Kabupaten Bandung Barat", budget: 190764600 },
 
-      for (const regionKey of regionKeys) {
-        pendingPackageRegions.push({
-          left: record.id,
-          right: regionKey,
-        });
-      }
+  { id: "16", name: "Belanja Obat-obatan", owner: "Provinsi Jawa Barat", budget: 199900762 },
+  { id: "17", name: "Pengawasan Fasilitas Rehabilitasi", owner: "Provinsi Jawa Barat", budget: 127000000 },
 
-      for (const provinceKey of provinceKeys) {
-        pendingPackageProvinces.push({
-          left: record.id,
-          right: provinceKey,
-        });
-      }
+  { id: "18", name: "Pengadaan ID Card Holder (Lanyard)", owner: "Kabupaten Bandung Barat", budget: 124320000 },
+  { id: "19", name: "Taman Halaman Kantor", owner: "Kabupaten Bandung Barat", budget: 109000000 },
+  { id: "20", name: "Pemeliharaan Halaman Gedung Padalarang", owner: "Kabupaten Bandung Barat", budget: 183956250 },
 
-      if (pendingPackageRegions.length >= RELATION_INSERT_BATCH_SIZE) {
-        flushPackageRegions(pendingPackageRegions);
-      }
+  { id: "21", name: "Pengadaan ATK Kantor", owner: "Kabupaten Bandung Barat", budget: 120000000 }
+];
 
-      if (pendingPackageProvinces.length >= RELATION_INSERT_BATCH_SIZE) {
-        flushPackageProvinces(pendingPackageProvinces);
-      }
-    });
+// 🔥 LOOP DATA
+manualData.forEach((item, index) => {
+  const ai = analyzePackage(item);
+  const record = {
+    id: item.id,
+    source_id: index + 1,
+    schema_version: "manual_input",
+    owner_name: item.owner,
+    owner_type: "kabkota",
+    satker: null,
+    package_name: item.name,
+    procurement_type: null,
+    procurement_method: null,
+    location_raw: "Jawa Barat, Bandung Barat (Kab.)",
+    budget: item.budget,
+    selection_date: null,
+    funding_source: null,
+    is_umkm: 0,
+    within_country: 1,
+    volume: null,
+    work_description: null,
+    specification: null,
+    potential_waste: 0,
+    severity: "low",
+    reason: null,
+    is_mencurigakan: ai.is_mencurigakan ? 1 : 0,
+    is_pemborosan: ai.is_mencurigakan ? 1 : 0,
+severity: ai.severity,
+reason: ai.reason,
+risk_score:
+  ai.severity === "high" ? 3 :
+  ai.severity === "med" ? 2 : 1,
+    active_tag_count: 0,
+    is_priority: 1,
+    is_flagged: 0,
+    mapped_region_count: 0,
+    inserted_order: index + 1,
+  };
+
+  const { regionKeys, provinceKeys } = resolveLocation(record.location_raw);
+
+  record.mapped_region_count = regionKeys.length;
+
+  insertPackage.run(record);
+
+  regionKeys.forEach((rk) => {
+    pendingPackageRegions.push({ left: record.id, right: rk });
+  });
+
+  provinceKeys.forEach((pk) => {
+    pendingPackageProvinces.push({ left: record.id, right: pk });
+  });
+  packageCount++;
+});
 
     flushPackageRegions(pendingPackageRegions);
     flushPackageProvinces(pendingPackageProvinces);
