@@ -16,6 +16,7 @@ document.getElementById("low").innerText = low;
 
 const ctx = document.getElementById("riskChart").getContext("2d");
 
+
 new Chart(ctx, {
   type: "bar",
   data: {
